@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iris Dataset Classifier Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5fb;--surface:#fff;--ink:#1d1a2b;--muted:#625c78;--line:#ddd7ec;--iris:#4b2e9e;--iris-soft:#ece7fa;--setosa:#c2417a;--versicolor:#2a7f9e;--virginica:#4b2e9e;--warn:#b45309;--err:#b42318;--ok:#177245;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111f;--surface:#1e1a2e;--ink:#eeeaf8;--muted:#a49dbd;--line:#352f4d;--iris:#a58bf5;--iris-soft:#2a2347;--setosa:#ee7fb1;--versicolor:#62bcd9;--virginica:#a58bf5;--warn:#f0a350;--err:#ff8a7d;--ok:#5fd39a}}
+:root[data-theme="dark"]{--bg:#14111f;--surface:#1e1a2e;--ink:#eeeaf8;--muted:#a49dbd;--line:#352f4d;--iris:#a58bf5;--iris-soft:#2a2347;--setosa:#ee7fb1;--versicolor:#62bcd9;--virginica:#a58bf5;--warn:#f0a350;--err:#ff8a7d;--ok:#5fd39a}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.3rem,6vw,4rem);font-weight:700}
+h2{font-size:clamp(1.6rem,3.5vw,2.2rem)}
+h3{font-size:1.1rem}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--iris)}
+:focus-visible{outline:3px solid var(--iris);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:12px 20px}
+nav b{font-family:Fraunces,Georgia,serif;margin-right:auto}
+nav a{text-decoration:none;color:var(--muted);font-size:.92rem}
+nav a:hover{color:var(--ink)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.hero{padding:48px 0}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.lead{font-size:1.15rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:99px;background:var(--iris-soft);color:var(--iris);margin-bottom:8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.88rem;font-weight:500;margin-bottom:4px}
+input[type=text],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input[aria-invalid=true]{border-color:var(--err)}
+.err{color:var(--err);font-size:.82rem;min-height:1.2em;margin:2px 0 0}
+button{font:inherit;font-weight:600;padding:10px 18px;border-radius:6px;border:1px solid var(--iris);background:var(--iris);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--iris)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#result{margin-top:16px;padding:14px;border-radius:8px;background:var(--iris-soft);min-height:64px}
+#result strong{font-family:Fraunces,Georgia,serif;font-size:1.5rem}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--iris)}
+.warn{color:var(--warn);font-weight:600;font-size:.9rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.6rem}
+.stat span{color:var(--muted);font-size:.85rem}
+.chart{display:flex;gap:14px;align-items:flex-end;height:120px;margin:10px 0 4px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.8rem;height:100%}
+.chart i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font-size:.85rem;margin:10px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;padding:12px 14px 12px 52px;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--iris);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+footer{padding:32px 0;color:var(--muted);font-size:.9rem}
+@media (max-width:760px){.hero-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Iris Classifier Demo</b><a href="#demo">Demo</a><a href="#features">Features</a><a href="#stack">Tech stack</a><a href="#plan">Plan</a><a href="#challenges">Challenges</a><a href="#showcase">Demo script</a></div></nav>
+
+<header class="hero"><div class="wrap hero-grid">
+<div>
+<p class="tag">Project #117 · Everyday Innovators</p>
+<h1>Classify an iris in four numbers.</h1>
+<p class="lead">A beginner-friendly application that walks through a basic scikit-learn workflow on the Iris dataset, checks every entry, saves your results locally, and summarizes them. Try the working version on this page.</p>
+<p>Domain: AI, APIs &amp; Smart Applications</p>
+</div>
+<div class="panel" id="demo">
+<h3>Classify a flower</h3>
+<div class="fields" id="fields"></div>
+<div class="row"><button id="go">Classify and save</button><button class="alt" id="ex">Fill an example</button></div>
+<div id="result" aria-live="polite">Enter four measurements in centimeters. Each must be between 0.1 and 10.</div>
+</div>
+</div></header>
+
+<section id="records"><div class="wrap">
+<h2>Your saved records</h2>
+<p>Records stay in this browser between visits, like the CSV/JSON file in the terminal version. Search by keyword or filter by species.</p>
+<div class="fields" style="max-width:520px"><div><label for="q">Search</label><input type="text" id="q" placeholder="e.g. setosa or 5.1"></div><div><label for="f">Species</label><select id="f"><option value="">All</option><option>setosa</option><option>versicolor</option><option>virginica</option></select></div></div>
+<div class="stats" id="stats"></div>
+<div class="chart" id="chart" aria-label="Predictions by species"></div>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Sepal L</th><th>Sepal W</th><th>Petal L</th><th>Petal W</th><th>Species</th><th>Confidence</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button class="alt" id="rep">Show Markdown report</button><button class="alt" id="clr">Clear records</button></div>
+<pre id="out" hidden></pre>
+</div></section>
+
+<section id="problem"><div class="wrap">
+<h2>The problem</h2>
+<p>Students and makers who want to run a basic scikit-learn workflow on the Iris dataset often juggle fragmented tools and enter results by hand. That leads to calculation errors, misplaced entries, and slow feedback. Enterprise software is too heavy for quick local work: steep learning curves, expensive licenses, and invasive network setups.</p>
+<p><b>Objective:</b> a robust, beginner-friendly Python application that runs the workflow and shows a prediction, with strict input validation, reliable local CSV/JSON storage, and clear summary reports.</p>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>Core features</h2>
+<div class="grid">
+<div class="card"><h3>Interactive terminal interface</h3><p>A menu-driven command prompt that guides each step.</p></div>
+<div class="card"><h3>Defensive input validation</h3><p>Sanitizing and range checks so every value fits the domain.</p></div>
+<div class="card"><h3>Core logic engine</h3><p>Runs the scikit-learn workflow on Iris and displays a prediction.</p></div>
+<div class="card"><h3>Local data persistence</h3><p>Reads and writes JSON/CSV so data survives restarts.</p></div>
+<div class="card"><h3>Record query and search</h3><p>Keyword and category filters for quick retrieval.</p></div>
+<div class="card"><h3>Executive summary</h3><p>Totals, averages, status indicators, and key trends.</p></div>
+<div class="card"><h3>Visual data plotting</h3><p>Matplotlib trend charts and distributions for exported reports.</p></div>
+</div>
+<h2 style="margin-top:40px">Stretch features</h2>
+<div class="grid">
+<div class="card"><h3>Multi-format export</h3><p>Markdown, plain-text audit logs, and standard CSV reports.</p></div>
+<div class="card"><h3>Threshold warnings</h3><p>Console flags for overdue deadlines, anomalous entries, or limit breaches.</p></div>
+<div class="card"><h3>TUI or GUI</h3><p>Optional Tkinter window or a rich Textual interface.</p></div>
+<div class="card"><h3>Bulk dataset import</h3><p>Ingest legacy CSV files with format checks and row-by-row error logs.</p></div>
+</div></div></section>
+
+<section id="stack"><div class="wrap">
+<h2>Suggested tech stack</h2>
+<div class="grid">
+<div class="card"><h3>User interface</h3><p>Terminal console with ANSI formatting and clear prompts. Tkinter or Textual if you want a GUI.</p></div>
+<div class="card"><h3>Core logic</h3><p>Python 3.10+ standard library: modular functions, datetime, math, and try-except error handling.</p></div>
+<div class="card"><h3>Data storage</h3><p>CSV (csv module) or JSON (json module) with schema checks.</p></div>
+<div class="card"><h3>Libraries</h3><p>Matplotlib for charts, plots, and trend exports.</p></div>
+</div>
+<h3 style="margin-top:28px">Sample data</h3>
+<p>Prepare 30 to 50 realistic entries in CSV and JSON. Include normal entries, boundary values, and edge conditions to show validation and analysis working.</p>
+</div></section>
+
+<section id="plan"><div class="wrap">
+<h2>Step-by-step plan</h2>
+<ol class="steps">
+<li>Set up the project folder, a virtual environment, and repository files.</li>
+<li>Define data structures (dictionaries and dataclasses) for records and states.</li>
+<li>Write console input routines that check types and boundary limits.</li>
+<li>Build the logic that follows the scikit-learn workflow and displays a prediction.</li>
+<li>Add functions that save and load application state as JSON/CSV.</li>
+<li>Build the main menu loop that connects choices to handlers.</li>
+<li>Compute summary metrics, print tables, and add Matplotlib plots.</li>
+<li>Seed realistic test data and run the full user journey before the demo.</li>
+</ol></div></section>
+
+<section id="challenges"><div class="wrap">
+<h2>Challenges to expect</h2>
+<div class="grid">
+<div class="card"><h3>Corrupted or missing files</h3><p>Wrap reads in try-except for FileNotFoundError and JSONDecodeError, then create a clean template automatically.</p></div>
+<div class="card"><h3>Invalid or blank input</h3><p>Use one input wrapper that loops until the value matches a type cast or pattern.</p></div>
+<div class="card"><h3>Readable output at scale</h3><p>Use fixed-width columns, separators, and pagination for long result sets.</p></div>
+<div class="card"><h3>Dependencies and timeouts</h3><p>Catch RequestException or ImportError and fall back to local mock caches.</p></div>
+</div></div></section>
+
+<section id="showcase"><div class="wrap">
+<h2>What a good demo looks like</h2>
+<ol class="steps">
+<li>Launch from the terminal and show the branded welcome screen and menu.</li>
+<li>Record a new entry. Enter a bad value on purpose and show validation catching it.</li>
+<li>Run analytics: formatted summary tables of metrics and trends.</li>
+<li>Close and relaunch the program to prove saved state.</li>
+<li>Finish with an exported report or chart.</li>
+</ol></div></section>
+
+<footer><div class="wrap">Iris Dataset Classifier Demo · Project #117 · Hackathon mentor guide. The classifier above is a browser version (k-nearest neighbors on 30 sample flowers) for illustration.</div></footer>
+
+<script>
+var FEATS=[["Sepal length","sl"],["Sepal width","sw"],["Petal length","pl"],["Petal width","pw"]];
+var SP=["setosa","versicolor","virginica"];
+var COL={setosa:"var(--setosa)",versicolor:"var(--versicolor)",virginica:"var(--virginica)"};
+var D=[[5.1,3.5,1.4,.2,0],[4.9,3,1.4,.2,0],[4.7,3.2,1.3,.2,0],[4.6,3.1,1.5,.2,0],[5,3.6,1.4,.2,0],[5.4,3.9,1.7,.4,0],[4.6,3.4,1.4,.3,0],[5,3.4,1.5,.2,0],[4.4,2.9,1.4,.2,0],[4.9,3.1,1.5,.1,0],
+[7,3.2,4.7,1.4,1],[6.4,3.2,4.5,1.5,1],[6.9,3.1,4.9,1.5,1],[5.5,2.3,4,1.3,1],[6.5,2.8,4.6,1.5,1],[5.7,2.8,4.5,1.3,1],[6.3,3.3,4.7,1.6,1],[4.9,2.4,3.3,1,1],[6.6,2.9,4.6,1.3,1],[5.2,2.7,3.9,1.4,1],
+[6.3,3.3,6,2.5,2],[5.8,2.7,5.1,1.9,2],[7.1,3,5.9,2.1,2],[6.3,2.9,5.6,1.8,2],[6.5,3,5.8,2.2,2],[7.6,3,6.6,2.1,2],[4.9,2.5,4.5,1.7,2],[7.3,2.9,6.3,1.8,2],[6.7,2.5,5.8,1.8,2],[7.2,3.6,6.1,2.5,2]];
+var recs=[];
+function $(i){return document.getElementById(i)}
+function load(){try{var s=localStorage.getItem("iris_recs");recs=s?JSON.parse(s):[];if(!Array.isArray(recs))recs=[]}catch(e){recs=[]}}
+function save(){try{localStorage.setItem("iris_recs",JSON.stringify(recs))}catch(e){}}
+$("fields").innerHTML=FEATS.map(function(f){return '<div><label for="'+f[1]+'">'+f[0]+' (cm)</label><input type="text" inputmode="decimal" id="'+f[1]+'" autocomplete="off"><p class="err" id="e_'+f[1]+'"></p></div>'}).join("");
+function validate(){
+  var v=[],ok=true;
+  FEATS.forEach(function(f){
+    var el=$(f[1]),raw=el.value.trim().replace(",","."),msg="";
+    if(raw==="")msg="Required.";
+    else if(!/^\d+(\.\d+)?$/.test(raw))msg="Enter a number, like 5.1.";
+    else{var n=parseFloat(raw);if(n<0.1||n>10)msg="Must be between 0.1 and 10.";else v.push(n)}
+    $("e_"+f[1]).textContent=msg;el.setAttribute("aria-invalid",msg?"true":"false");
+    if(msg)ok=false;
+  });
+  return ok?v:null;
+}
+function classify(x){
+  var d=D.map(function(r){var s=0;for(var i=0;i<4;i++)s+=Math.pow(r[i]-x[i],2);return{d:s,c:r[4]}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
+  var votes=[0,0,0];d.forEach(function(n){votes[n.c]++});
+  var best=votes.indexOf(Math.max.apply(null,votes));
+  return{species:SP[best],conf:votes[best]/5,votes:votes};
+}
+$("go").onclick=function(){
+  var x=validate();
+  if(!x){$("result").innerHTML='<span class="warn">Fix the highlighted fields and try again.</span>';return}
+  var r=classify(x);
+  recs.unshift({t:new Date().toLocaleString(),x:x,s:r.species,c:r.conf});
+  save();
+  var low=r.conf<0.8;
+  $("result").innerHTML='Prediction<br><strong style="color:'+COL[r.species]+'">Iris '+r.species+'</strong><div class="bar"><i style="width:'+r.conf*100+'%"></i></div>Confidence '+Math.round(r.conf*100)+'% ('+r.votes.join("/")+' neighbor votes for setosa/versicolor/virginica)'+(low?'<br><span class="warn">Warning: low confidence. This flower sits near a species boundary.</span>':'');
+  render();
+};
+$("ex").onclick=function(){var e=D[Math.floor(Math.random()*D.length)];FEATS.forEach(function(f,i){$(f[1]).value=e[i]})};
+function render(){
+  var q=$("q").value.trim().toLowerCase(),f=$("f").value;
+  var list=recs.filter(function(r){return(!f||r.s===f)&&(!q||(r.s+" "+r.x.join(" ")+" "+r.t).toLowerCase().indexOf(q)>-1)});
+  $("rows").innerHTML=list.length?list.slice(0,50).map(function(r){return"<tr><td>"+r.t+"</td><td>"+r.x.join("</td><td>")+'</td><td style="color:'+COL[r.s]+'">'+r.s+"</td><td>"+Math.round(r.c*100)+"%</td></tr>"}).join(""):'<tr><td colspan="7">No records yet. Classify a flower above to add one.</td></tr>';
+  var n=recs.length,avg=n?recs.reduce(function(a,r){return a+r.c},0)/n:0,low=recs.filter(function(r){return r.c<0.8}).length;
+  var cnt={setosa:0,versicolor:0,virginica:0};recs.forEach(function(r){cnt[r.s]++});
+  $("stats").innerHTML='<div class="stat"><b>'+n+'</b><span>Total records</span></div><div class="stat"><b>'+Math.round(avg*100)+'%</b><span>Average confidence</span></div><div class="stat"><b>'+low+'</b><span>Low-confidence flags</span></div>';
+  var mx=Math.max(1,cnt.setosa,cnt.versicolor,cnt.virginica);
+  $("chart").innerHTML=SP.map(function(s){return'<div><span>'+cnt[s]+'</span><i style="height:'+(cnt[s]/mx*80)+'px;background:'+COL[s]+'"></i><span>'+s+'</span></div>'}).join("");
+}
+$("q").oninput=render;$("f").onchange=render;
+$("clr").onclick=function(){recs=[];save();$("out").hidden=true;render()};
+$("rep").onclick=function(){
+  var n=recs.length,cnt={setosa:0,versicolor:0,virginica:0};recs.forEach(function(r){cnt[r.s]++});
+  var avg=n?Math.round(recs.reduce(function(a,r){return a+r.c},0)/n*100):0;
+  var t="# Iris Classification Report\n\n- Total records: "+n+"\n- Average confidence: "+avg+"%\n- setosa: "+cnt.setosa+", versicolor: "+cnt.versicolor+", virginica: "+cnt.virginica+"\n\n| SL | SW | PL | PW | Species | Confidence |\n|---|---|---|---|---|---|\n";
+  recs.slice(0,20).forEach(function(r){t+="| "+r.x.join(" | ")+" | "+r.s+" | "+Math.round(r.c*100)+"% |\n"});
+  var o=$("out");o.textContent=t;o.hidden=false;
+};
+load();render();
+</script>
+</body>
+</html>
